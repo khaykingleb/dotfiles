@@ -34,6 +34,7 @@
 - Never make the reader look elsewhere to learn what a name refers to. `remainingRetries` beats `n`, and `dataProcessor` or `handle()` is no better than `d` for saying nothing.
 - Don't repeat context the enclosing package, module, or type already supplies. `transcript.Store`, not `transcript.TranscriptStore`. `store.Find(id)`, not `store.FindTranscriptByTranscriptID(transcriptID)`. Drop the context only when the call site still reads clearly without it.
 - One thing has one name everywhere: code, comments, logs, and docs. Two things that differ must not have look-alike names.
+- Name a lookup map `<value>_by_<key>`, and let the key's name say what the key really is: `node_by_pod_index`, not `node_of_pod` or `pod_nodes`. Make the value plural when each key maps to a collection: `pods_by_node`. A map with a domain name, such as `headers` or `env`, keeps that name.
 - Do not abbreviate names a caller sees: functions, parameters, types, fields, and module-level values. Abbreviations established in the language or domain are fine, such as `id`, `url`, `http`, or Go's `ctx`.
 
 ## Comments and Documentation
