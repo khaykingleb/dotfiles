@@ -14,7 +14,6 @@ let
   keychainEnvironment = import ./keychain-environment.nix { inherit pkgs; };
 
   onePasswordEnvironmentVariables = {
-    ANTHROPIC_API_KEY = "op://Employee/Anthropic/credential";
     GRAFANA_SERVICE_ACCOUNT_TOKEN = "op://Employee/Grafana MCP Service Account/token";
     NETBOX_TOKEN = "op://Employee/NetBox/credential";
     TOGETHER_PROD_API_KEY = "op://Employee/Together Prod/public_credential";
