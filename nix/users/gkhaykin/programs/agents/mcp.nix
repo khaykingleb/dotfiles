@@ -37,6 +37,7 @@ let
     };
 
   httpMcpServers = {
+    google-slides.url = "https://api.cursor.com/rest-mcp/google-slides/mcp";
     granola.url = "https://mcp.granola.ai/mcp";
     linear.url = "https://mcp.linear.app/mcp";
     notion.url = "https://mcp.notion.com/mcp";
