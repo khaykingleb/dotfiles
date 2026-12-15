@@ -50,12 +50,7 @@ let
     };
   };
 
-  # Cursor hosts these endpoints on api.cursor.com, so other clients do not get them.
-  cursorOnlyMcpServers = {
-    google-slides.url = "https://api.cursor.com/rest-mcp/google-slides/mcp";
-  };
-
-  cursor = httpMcpServers // stdioMcpServers // cursorOnlyMcpServers;
+  cursor = httpMcpServers // stdioMcpServers;
   claude = lib.mapAttrs (_: server: server // { type = "http"; }) httpMcpServers // stdioMcpServers;
 in
 {
