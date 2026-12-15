@@ -76,4 +76,5 @@
   },
   "python.defaultInterpreterPath": "/opt/homebrew/bin/python3",
   "explorer.confirmDelete": false,
+  "githubPullRequests.pullBranch": "never",
 }
