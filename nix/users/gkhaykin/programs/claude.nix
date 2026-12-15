@@ -10,16 +10,6 @@ let
       recursive = true;
     }
   ) skillSources;
-
-  removeMcpServer = serverName: ''
-    if printf '%s\n' "$registered_mcp_servers" | grep -q ${lib.escapeShellArg "^${serverName}:"}; then
-      $DRY_RUN_CMD claude mcp remove ${lib.escapeShellArg serverName} --scope user >/dev/null
-    fi
-  '';
-
-  addMcpServer = serverName: serverConfiguration: ''
-    $DRY_RUN_CMD claude mcp add-json --scope user ${lib.escapeShellArg serverName} ${lib.escapeShellArg (builtins.toJSON serverConfiguration)} >/dev/null
-  '';
 in
 {
   home.file = skillFiles;
@@ -45,14 +35,22 @@ in
     fi
   '';
 
-  # Claude stores MCP servers alongside mutable state in ~/.claude.json, so use its CLI to preserve unrelated settings.
+  # Claude keeps user MCP servers in ~/.claude.json next to state it rewrites at runtime, so replace only that key.
+  # Servers registered outside this configuration are removed.
   home.activation.claudeMcpServers = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if command -v claude >/dev/null 2>&1; then
-      # Listing performs health checks, so cache the result before reconciling each server.
-      registered_mcp_servers="$(claude mcp list 2>/dev/null)"
-      ${lib.concatMapStringsSep "\n" removeMcpServer (builtins.attrNames mcpServers)}
-      ${lib.concatStringsSep "\n" (lib.mapAttrsToList addMcpServer mcpServers)}
-      unset registered_mcp_servers
+    state_file="$HOME/.claude.json"
+
+    if [[ -v DRY_RUN ]]; then
+      verboseEcho "Would set Claude MCP servers in $state_file"
+    else
+      [[ -f "$state_file" ]] || printf '{}\n' > "$state_file"
+
+      ${lib.getExe pkgs.jq} \
+        --argjson servers ${lib.escapeShellArg (builtins.toJSON mcpServers)} \
+        '.mcpServers = $servers' \
+        "$state_file" > "$state_file.tmp"
+
+      mv "$state_file.tmp" "$state_file"
     fi
   '';
 }
