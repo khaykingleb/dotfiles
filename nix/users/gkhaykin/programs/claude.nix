@@ -13,12 +13,12 @@ let
 
   removeMcpServer = serverName: ''
     if printf '%s\n' "$registered_mcp_servers" | grep -q ${lib.escapeShellArg "^${serverName}:"}; then
-      $DRY_RUN_CMD claude mcp remove ${lib.escapeShellArg serverName} --scope user >/dev/null
+      $DRY_RUN_CMD "$claude_cli" mcp remove ${lib.escapeShellArg serverName} --scope user >/dev/null
     fi
   '';
 
   addMcpServer = serverName: serverConfiguration: ''
-    $DRY_RUN_CMD claude mcp add-json --scope user ${lib.escapeShellArg serverName} ${lib.escapeShellArg (builtins.toJSON serverConfiguration)} >/dev/null
+    $DRY_RUN_CMD "$claude_cli" mcp add-json --scope user ${lib.escapeShellArg serverName} ${lib.escapeShellArg (builtins.toJSON serverConfiguration)} >/dev/null
   '';
 in
 {
@@ -46,13 +46,19 @@ in
   '';
 
   # Claude stores MCP servers alongside mutable state in ~/.claude.json, so use its CLI to preserve unrelated settings.
+  # Activation runs with a minimal PATH, so call the native installer's CLI by its full path.
   home.activation.claudeMcpServers = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if command -v claude >/dev/null 2>&1; then
-      # Listing performs health checks, so cache the result before reconciling each server.
-      registered_mcp_servers="$(claude mcp list 2>/dev/null)"
-      ${lib.concatMapStringsSep "\n" removeMcpServer (builtins.attrNames mcpServers)}
-      ${lib.concatStringsSep "\n" (lib.mapAttrsToList addMcpServer mcpServers)}
-      unset registered_mcp_servers
+    claude_cli="$HOME/.local/bin/claude"
+
+    if [[ ! -x "$claude_cli" ]]; then
+      errorEcho "Claude Code CLI not found at $claude_cli. Install Claude Code, then apply again."
+      exit 1
     fi
+
+    # Listing performs health checks, so cache the result before reconciling each server.
+    registered_mcp_servers="$("$claude_cli" mcp list 2>/dev/null)"
+    ${lib.concatMapStringsSep "\n" removeMcpServer (builtins.attrNames mcpServers)}
+    ${lib.concatStringsSep "\n" (lib.mapAttrsToList addMcpServer mcpServers)}
+    unset registered_mcp_servers claude_cli
   '';
 }

@@ -7,7 +7,6 @@ let
     "cursor"
     "zed"
     "claude"
-    "claude-code"
     "iterm2"
     "docker-desktop"
     "tailscale-app"
