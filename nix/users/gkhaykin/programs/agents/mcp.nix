@@ -37,7 +37,6 @@ let
     };
 
   httpMcpServers = {
-    google-slides.url = "https://api.cursor.com/rest-mcp/google-slides/mcp";
     granola.url = "https://mcp.granola.ai/mcp";
     linear.url = "https://mcp.linear.app/mcp";
     notion.url = "https://mcp.notion.com/mcp";
@@ -51,7 +50,12 @@ let
     };
   };
 
-  cursor = httpMcpServers // stdioMcpServers;
+  # Cursor hosts these endpoints on api.cursor.com, so other clients do not get them.
+  cursorOnlyMcpServers = {
+    google-slides.url = "https://api.cursor.com/rest-mcp/google-slides/mcp";
+  };
+
+  cursor = httpMcpServers // stdioMcpServers // cursorOnlyMcpServers;
   claude = lib.mapAttrs (_: server: server // { type = "http"; }) httpMcpServers // stdioMcpServers;
 in
 {
