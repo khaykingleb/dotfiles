@@ -23,55 +23,54 @@ Slack's rich-text composer.
 ## Write the message
 
 - Return only the finished Slack message.
-- Start with `Hi @name, please take a look at ...` when an audience is given.
-- Lead with the problem and why the change exists. Do not begin with a list of
-  PRs.
-- Explain the proposed solution and its durable boundary in two to four concise
-  sentences.
-- For a stack, list PRs bottom-to-top with Markdown links and one-line scopes.
-- List deployment or infra PRs separately when they are not part of the stack.
-- State how to review and merge the stack: layers can be reviewed in parallel,
-  preferably bottom-up; merging the top lands the approved stack atomically.
-- Include a compact validation summary when it increases reviewer confidence.
+- Start with `Hey @name, could you review ...` when an audience is given.
+- Default to short. Lead with the problem, then the fix, in one sentence each.
+  Do not begin with a list of PRs or repeat what the PR title already says.
+- Add a one-sentence rollout line only when the merge or deploy order matters.
+- Add a one-sentence validation line with a link only when something ran beyond
+  CI.
 - Call out blockers, migration risks, or temporary compatibility measures
   plainly. Never bury them after generic praise.
-- Avoid templates, headings, filler, and exhaustive implementation details.
-- Keep only what changes how a reader reviews, merges, or rolls out. Leave
-  implementation details, the author's own remaining chores, and known CI noise
-  to the PR description.
+- Avoid templates, headings, and filler. Keep only what changes how a reader
+  reviews, merges, or rolls out. Leave implementation details, the author's own
+  remaining chores, and known CI noise to the PR description.
 
-## Example
+For a stack:
+
+- Explain the proposed solution and its durable boundary in two to four concise
+  sentences instead of one.
+- List PRs bottom-to-top with Markdown links and one-line scopes.
+
+## Examples
+
+A single PR:
 
 ```markdown
-Hi @reviewer, please take a look at the new shaping platform API.
+Hey @reviewer, could you review [#301](https://github.com/example/repo/pull/301)?
 
-Today, cluster capacity is tied to the FT-owned API, so RL cannot consume the
-same fresh cluster view without depending on FT concepts. The new platform API
-gives agents one neutral place to report by `cluster_key`, while FT and RL read
-the same short-lived capacity contract.
+The webhook worker retries a failed delivery forever, so one dead endpoint
+backs up the whole queue. The PR stops after five attempts and moves the event
+to the dead-letter queue.
+```
+
+A stack across several reviewer boundaries:
+
+```markdown
+Hey @reviewer, could you review the new notification service?
+
+Every service sends email with its own SMTP client, and none of them retries or
+records bounces. The notification service gives them one API that queues,
+retries, and records each delivery, so callers no longer handle mail servers.
 
 Since the change spans several reviewer boundaries, I split it into a GitHub
 stack:
 
 1. [#101 — API contract](https://github.com/example/repo/pull/101) — protobuf,
    generated clients, and API documentation.
-2. [#102 — Capacity implementation](https://github.com/example/repo/pull/102)
-   — auth, storage, handlers, health, and tests.
+2. [#102 — Delivery implementation](https://github.com/example/repo/pull/102)
+   — auth, queue, retries, health, and tests.
 3. [#103 — Image publishing](https://github.com/example/repo/pull/103) —
    container and release automation.
 4. [#104 — Helm chart](https://github.com/example/repo/pull/104) — deployment,
    secrets, ingress, and probes.
-
-Deployment is tracked separately in
-[infra #201](https://github.com/example/infra/pull/201).
-
-QA smoke testing passed authorization, report/get/list, replacement, validation,
-expiry, and the documented JSON response shape.
-
-Please note that the legacy service still owns a broad route wildcard. The
-infra PR uses a temporary ordering override; the durable routing cleanup is
-tracked in [TEAM-123](https://linear.app/example/issue/TEAM-123).
-
-Each stack layer shows only its own diff. Review can happen in parallel,
-ideally bottom-up; merging the top PR lands the approved stack atomically.
 ```
