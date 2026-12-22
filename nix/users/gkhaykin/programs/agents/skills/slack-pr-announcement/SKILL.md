@@ -23,6 +23,7 @@ Slack's rich-text composer.
 ## Write the message
 
 - Return only the finished Slack message.
+- Paste raw URLs. Never use Markdown links such as `[text](url)`.
 - Start with `Hey @name, could you review ...` when an audience is given.
 - Default to short. Lead with the problem, then the fix, in one sentence each.
   Do not begin with a list of PRs or repeat what the PR title already says.
@@ -39,14 +40,14 @@ For a stack:
 
 - Explain the proposed solution and its durable boundary in two to four concise
   sentences instead of one.
-- List PRs bottom-to-top with Markdown links and one-line scopes.
+- List PRs bottom-to-top with raw URLs and one-line scopes.
 
 ## Examples
 
 A single PR:
 
 ```markdown
-Hey @reviewer, could you review [#301](https://github.com/example/repo/pull/301)?
+Hey @reviewer, could you review this PR? https://github.com/example/repo/pull/301
 
 The webhook worker retries a failed delivery forever, so one dead endpoint
 backs up the whole queue. The PR stops after five attempts and moves the event
@@ -65,12 +66,11 @@ retries, and records each delivery, so callers no longer handle mail servers.
 Since the change spans several reviewer boundaries, I split it into a GitHub
 stack:
 
-1. [#101 — API contract](https://github.com/example/repo/pull/101) — protobuf,
-   generated clients, and API documentation.
-2. [#102 — Delivery implementation](https://github.com/example/repo/pull/102)
-   — auth, queue, retries, health, and tests.
-3. [#103 — Image publishing](https://github.com/example/repo/pull/103) —
-   container and release automation.
-4. [#104 — Helm chart](https://github.com/example/repo/pull/104) — deployment,
+1. https://github.com/example/repo/pull/101 — protobuf, generated clients, and
+   API documentation.
+2. https://github.com/example/repo/pull/102 — delivery implementation with auth,
+   queue, retries, health, and tests.
+3. https://github.com/example/repo/pull/103 — container and release automation.
+4. https://github.com/example/repo/pull/104 — Helm chart with deployment,
    secrets, ingress, and probes.
 ```

@@ -84,6 +84,8 @@ units. Do not create one issue per pull request.
 
 For Linear issues:
 
+- Start the title of an umbrella issue, one that groups subissues, with
+  `[Umbrella]`.
 - Add the `Model Shaping Platform` label unless the user says otherwise.
 - Assign the issue to Gleb Khaykin unless a different owner is specified.
 - Set priority based on the urgency implied by the request; ask if unclear.
