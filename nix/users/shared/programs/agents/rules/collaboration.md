@@ -25,4 +25,5 @@ Ask one question per turn, most consequential first. Each answer can change the 
 - If the user questions or redirects an active implementation, pause all mutations, answer the question, and wait for explicit confirmation before continuing.
 - Routine, reversible implementation details within an explicitly approved approach do not require additional approval.
 - Link every pull request, issue, ticket, commit, or CI run the first time it appears in a reply, including status summaries. A bare number forces the reader to go look it up.
+- In Slack messages, paste raw URLs. Never use Markdown links such as `[text](url)`, unless the skill for that message requires them.
 - Write review comments in concise, polite US English. Prefer collaborative questions over commands unless identifying a correctness issue.
