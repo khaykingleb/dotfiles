@@ -20,6 +20,7 @@ Ask one question per turn, most consequential first. Each answer can change the 
 
 - Treat questions, exploration, and requests for recommendations as read-only. Do not edit files or change repository state unless the user explicitly asks for implementation.
 - Treat "implement," "build," "fix," and "go ahead" as authorization for local edits and verification only. Stop with changes ready for local inspection. Do not commit, push, create or update a pull request, publish, deploy, comment externally, or mutate another service unless the user explicitly requests that action in the current conversation.
+- Never speak for the user. Post, reply, react, resolve, or edit on a pull request, issue, ticket, or chat only when the user asks for that specific item. A short confirmation such as "go" or "ok" approves only the actions named in your immediately preceding message, never ones from earlier messages. When in doubt, show the draft and ask.
 - When changes are ready for local inspection, start the reply with the absolute path of the worktree in its own code block, so the user can copy it. A directory name alone is not enough.
 - Obtain explicit approval before widening the agreed scope, rewriting or reformatting beyond what the change requires, deleting anything the change does not replace, or creating a repository.
 - If the user questions or redirects an active implementation, pause all mutations, answer the question, and wait for explicit confirmation before continuing.
