@@ -49,21 +49,26 @@ in
     )
   '';
 
-  programs.zsh.initContent = ''
-    # >>> Generated completions
-    FPATH="${completionsDirectory}:$FPATH"
-    # <<< Generated completions
-
-    autoload -Uz compinit
-    compinit
-
-    # <<< Bash-style completers
-    # These tools expose Bash-compatible external completers rather than native
-    # zsh completion functions.
-    autoload -U +X bashcompinit && bashcompinit
-    (( $+commands[terraform] )) && complete -o nospace -C terraform terraform
-    (( $+commands[tofu] )) && complete -o nospace -C tofu tofu
-    (( $+commands[aws_completer] )) && complete -C aws_completer aws
-    # <<< Bash-style completers
-  '';
+  programs.zsh.initContent = lib.mkMerge [
+    # Put the generated completions on fpath before compinit loads them. That
+    # happens in oh-my-zsh, at order 800, or in Home Manager, at 570, when
+    # oh-my-zsh is off. Do not call compinit here too: a second call rescans
+    # fpath at every shell start.
+    (lib.mkOrder 550 ''
+      # >>> Generated completions
+      FPATH="${completionsDirectory}:$FPATH"
+      # <<< Generated completions
+    '')
+    # The default order, 1000, runs after compinit, which bashcompinit needs.
+    ''
+      # >>> Bash-style completers
+      # These tools expose Bash-compatible external completers rather than native
+      # zsh completion functions.
+      autoload -U +X bashcompinit && bashcompinit
+      (( $+commands[terraform] )) && complete -o nospace -C terraform terraform
+      (( $+commands[tofu] )) && complete -o nospace -C tofu tofu
+      (( $+commands[aws_completer] )) && complete -C aws_completer aws
+      # <<< Bash-style completers
+    ''
+  ];
 }
