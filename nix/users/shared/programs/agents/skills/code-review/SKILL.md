@@ -22,6 +22,8 @@ For a GitHub PR URL or number, check out the PR locally. The user walks through 
 
 Review the change, not the entire codebase. Establish the intended behavior from the PR, issue, and commits. Inspect every changed production file plus relevant callers, callees, contracts, tests, and history. Compare against the base version to distinguish introduced defects from pre-existing issues. Trace concrete failure paths end-to-end and verify each finding before reporting it.
 
+Before you state a consequence, look for something that already prevents it, including outside the repository, such as storage lifecycle rules, scheduled cleanup, or alerts in the infrastructure repositories.
+
 Review every change through two lenses:
 
 1. Defects: correctness, security, data integrity, compatibility, and failure handling.
@@ -34,6 +36,8 @@ Prioritize review effort in this order:
 3. Documentation: inaccurate or missing documentation for changed behavior
 4. Tests: meaningful coverage of behavior, failures, and non-obvious edge cases
 5. Code style: readability or maintainability issues that automated tooling cannot enforce
+
+Finish with a separate pass over every changed declaration for its type, its name, and missing or inconsistent docs. The search for defects tends to skip these.
 
 For a PR, rely on CI for formatters, linters, type checkers, and the full test suite. Run a focused test only to confirm a suspected defect. For local changes, which have not been through CI, run the formatters, linters, and type checkers that the repository provides.
 
@@ -49,6 +53,7 @@ For API, protobuf, schema, and message changes, verify:
 - Producer/consumer rollout ordering is safe.
 - Internal fields are not unintentionally customer-visible.
 - Naming communicates each field's meaning and scope.
+- A fixed set of values has a named type, and neighboring parameters of the same type cannot be swapped unnoticed.
 
 ## Findings
 
@@ -72,31 +77,35 @@ Report both actionable defects and actionable design concerns introduced or expo
 - Missing tests unless an important behavior or regression is left unverified
 - Praise, summaries, or implementation walkthroughs unless requested
 
-### Defects
+### Start with the list
 
-For each defect:
+After the header, give only a numbered list of the findings, most important first. Use one line for each, with a label and a short title that states the consequence. Add any verification gaps below the list. If there are no findings, say so plainly.
 
-- Assign a severity: `P0` blocks all use, `P1` causes serious failures, `P2` causes ordinary functional failures, or `P3` is a limited but real defect.
-- Use a short, imperative title.
-- Cite the smallest relevant file and line range.
-- Give a minimal concrete example showing the relevant state or input, the action that triggers the defect, and the resulting failure.
-- Explain the user or operational impact.
-- State why the changed code causes it.
-- Propose a specific correction at the right abstraction level. Include short pseudocode when it makes the solution materially clearer.
+- `Blocker`: must be fixed before merge.
+- `Suggestion`: worth fixing, but does not block the merge.
+- `Question`: the answer depends on something the code does not show.
+- `Nit`: small improvement to types, naming, or docs.
 
-Keep the example and correction concise when the failure and fix are straightforward. Include enough detail that the author can verify the claim and act on it without asking for a follow-up explanation.
+Then discuss the findings one at a time, in order. Move to the next one when the user has decided to keep, change, or drop the current one. Give the full report at once only when the user asks for it.
 
-Order defects by severity.
+### Discuss one finding
 
-### API and design concerns
+Explain it to someone who has not read the code:
 
-For each design concern:
+1. Start with a scenario in plain words: what someone does, and what goes wrong for them. Name the actual endpoint, function, or job, and explain it the first time it appears.
+2. When the change alters existing behavior, show a table with the rows "Before the PR", "After the PR", and "With the fix". Use prose when a table would not make the finding clearer.
+3. Say where to look. Separate the lines the PR changed from the older code they affect.
+4. Say whether you reproduced it, traced it in the code, or are guessing.
+5. Propose a specific fix at the right abstraction level. Show a short diff when that is clearer than words.
 
-- Mark it as blocking or non-blocking. Do not assign defect severity unless it also causes a concrete failure.
-- Use a short, imperative title.
-- Cite the smallest relevant file and line range.
-- Give a concrete example using an actual or representative caller, payload, configuration, state transition, or rollout sequence that exposes the concern.
-- Explain the affected contract, ownership boundary, compatibility concern, or maintenance consequence.
-- Propose a specific correction at the right abstraction level. Include short pseudocode when it makes the solution materially clearer.
+### Draft the comment
 
-Report defects and design concerns in separate sections. If neither has actionable findings, say so plainly and mention any verification gaps.
+For a PR, end each finding with a comment the user can paste:
+
+- First fetch the PR head and read the existing comments. Drop a finding that is already fixed. If someone already raised it, draft a reply in that thread.
+- Give the file and exact lines, and check that they are in the diff. If the affected code is not in the diff, use the changed lines that cause the problem.
+- Write one to three conversational sentences: the problem, then the proposed fix. Start small points with `Nit:` and quick questions with `QQ:`. Leave the table and the longer reasoning in the chat.
+
+### Check an updated PR
+
+When the user asks whether their comments were addressed, first give one line per comment: fixed, partly fixed, answered, or open. Judge by the code, not by replies or resolved threads. Then review the new commits as a fresh change, because a fix can introduce a new defect. End with whether you would approve.
