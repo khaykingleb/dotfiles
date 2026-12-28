@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Performs defect and API-design reviews of code changes, prioritizing API semantics and correctness over tests, documentation, and style. Use when the user asks to review a diff, commit, branch, or pull request.
+description: Performs defect and API-design reviews of code changes, prioritizing API semantics and correctness over tests, documentation, and style. Use when the user asks to review a diff, commit, branch, or pull request, or to check whether review comments were addressed.
 ---
 
 # Code Review
@@ -53,7 +53,6 @@ For API, protobuf, schema, and message changes, verify:
 - Producer/consumer rollout ordering is safe.
 - Internal fields are not unintentionally customer-visible.
 - Naming communicates each field's meaning and scope.
-- A fixed set of values has a named type, and neighboring parameters of the same type cannot be swapped unnoticed.
 
 ## Findings
 
@@ -108,4 +107,4 @@ For a PR, end each finding with a comment the user can paste:
 
 ### Check an updated PR
 
-When the user asks whether their comments were addressed, first give one line per comment: fixed, partly fixed, answered, or open. Judge by the code, not by replies or resolved threads. Then review the new commits as a fresh change, because a fix can introduce a new defect. End with whether you would approve.
+When the user asks whether their comments were addressed, first give one line per comment: fixed, partly fixed, answered, or open. Judge by the code, not by replies or resolved threads. Then review the new commits as a fresh change, because a fix can introduce a new defect. List and discuss new findings the same way as in a first review. End with whether you would approve.
