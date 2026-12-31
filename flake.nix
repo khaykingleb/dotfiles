@@ -9,11 +9,12 @@
     };
 
     # Main package supplier
+    # NOTE: nixpkgs, nix-darwin, and home-manager must use the same release
     nixpkgs = {
       type = "github";
       owner = "NixOS";
       repo = "nixpkgs";
-      ref = "nixpkgs-unstable";
+      ref = "nixpkgs-26.11";
     };
 
     # Support for MacOS specific features
@@ -22,6 +23,7 @@
       type = "github";
       owner = "lnl7";
       repo = "nix-darwin";
+      ref = "nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -31,6 +33,7 @@
       type = "github";
       owner = "nix-community";
       repo = "home-manager";
+      ref = "release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

@@ -8,7 +8,6 @@
 
     # Development and VCS
     act # run github actions locally
-    dvc # data version control for ML
     scc # code counter with complexity calculations and COCOMO estimates
     devcontainer # devcontainer cli
 
